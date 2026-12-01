@@ -1,0 +1,4 @@
+<%@ page import="my.uitm.mentorme.model.User" %>
+<header class="topbar"><a class="brand" href="dashboard">MentorMe</a><nav>
+<a href="dashboard">Dashboard</a><a href="tutors">Find tutors</a><a href="booking">Book session</a><a href="subjects">Subjects</a><a href="logout">Log out</a>
+</nav></header>

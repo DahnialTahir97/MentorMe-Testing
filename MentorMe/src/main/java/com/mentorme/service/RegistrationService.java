@@ -31,7 +31,7 @@ public class RegistrationService {
         if (cleanName.isBlank() || cleanName.length() > 100) {
             throw new IllegalArgumentException("Enter a valid name (maximum 100 characters).");
         }
-        if (!cleanEmail.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$") || cleanEmail.length() > 100) {
+        if (!cleanEmail.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$") || cleanEmail.length() > 100) {
             throw new IllegalArgumentException("Enter a valid email address.");
         }
         if (rawPassword == null || rawPassword.length() < 8 || rawPassword.length() > 72) {
@@ -43,6 +43,7 @@ public class RegistrationService {
         if (facultyId == null || !faculties.existsById(facultyId)) {
             throw new IllegalArgumentException("Select a valid faculty.");
         }
+        // Admin accounts must be created through a separate trusted process.
         if (!"STUDENT".equals(role) && !"TUTOR".equals(role)) {
             throw new IllegalArgumentException("Invalid role.");
         }
@@ -55,7 +56,6 @@ public class RegistrationService {
         user.setFacultyId(facultyId);
         UserAccount saved = users.save(user);
 
-        // Every tutor account receives its own profile immediately.
         if ("TUTOR".equals(role)) {
             TutorProfile profile = new TutorProfile();
             profile.setUserId(saved.getUserId());

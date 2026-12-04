@@ -12,9 +12,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
     @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+    PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
     DaoAuthenticationProvider authenticationProvider(
@@ -31,7 +29,8 @@ public class SecurityConfig {
         return http
             .authenticationProvider(authenticationProvider)
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/", "/login", "/register", "/css/**", "/images/**", "/error").permitAll()
+                .requestMatchers("/", "/login", "/register", "/forgot-password", "/reset-password",
+                    "/css/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 .requestMatchers("/tutor", "/tutor/**").hasRole("TUTOR")
                 .requestMatchers("/student", "/student/**").hasRole("STUDENT")

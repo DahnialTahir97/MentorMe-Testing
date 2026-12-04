@@ -1,16 +1,11 @@
 package com.mentorme.controller;
 
-import com.mentorme.model.TutorProfile;
 import com.mentorme.repository.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 
 @Controller
 public class DashboardController {
@@ -78,7 +73,7 @@ public class DashboardController {
         model.addAttribute("subjects", subjects.findAll());
         model.addAttribute("tutorDirectory", jdbc.queryForList(
                 "SELECT tp.tutor_profile_id, u.full_name, f.name AS faculty_name, tp.bio, tp.hourly_rate, " +
-                "GROUP_CONCAT(DISTINCT s.subject_code ORDER BY s.subject_code SEPARATOR ', ') AS subject_codes " +
+                "STRING_AGG(DISTINCT s.subject_code, ', ' ORDER BY s.subject_code) AS subject_codes " +
                 "FROM tutor_profile tp JOIN users u ON u.user_id = tp.user_id " +
                 "JOIN faculty f ON f.faculty_id = u.faculty_id " +
                 "LEFT JOIN tutor_subject ts ON ts.tutor_profile_id = tp.tutor_profile_id " +

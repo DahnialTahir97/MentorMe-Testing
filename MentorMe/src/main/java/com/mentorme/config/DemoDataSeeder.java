@@ -80,7 +80,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         long completedBooking = addBooking(iman, aisyahProfile, completedSlot,
                 LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.FRIDAY)).minusWeeks(1), "COMPLETED");
         if (completedBooking > 0) {
-            jdbc.update("INSERT IGNORE INTO review (booking_id, rating, comment) VALUES (?, ?, ?)",
+            jdbc.update("INSERT INTO review (booking_id, rating, comment) VALUES (?, ?, ?) ON CONFLICT (booking_id) DO NOTHING",
                     completedBooking, 5, "Clear explanation and helpful coding examples. (Demo review)");
         }
         long pendingSlot = addAvailabilityIfMissing(danielProfile, "SATURDAY", "11:00:00", "12:00:00");
@@ -89,7 +89,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     }
 
     private void addFaculty(String name) {
-        jdbc.update("INSERT IGNORE INTO faculty (name) VALUES (?)", name);
+        jdbc.update("INSERT INTO faculty (name) VALUES (?) ON CONFLICT DO NOTHING", name);
     }
 
     private long facultyId(String name) {
@@ -97,7 +97,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     }
 
     private void addSubject(String code, String name, long facultyId) {
-        jdbc.update("INSERT IGNORE INTO subject (subject_code, subject_name, faculty_id) VALUES (?, ?, ?)",
+        jdbc.update("INSERT INTO subject (subject_code, subject_name, faculty_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
                 code, name, facultyId);
     }
 
@@ -107,7 +107,7 @@ public class DemoDataSeeder implements CommandLineRunner {
 
     private void addUser(String name, String email, String rawPassword, String role, long facultyId) {
         if (jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE email = ?", Integer.class, email) == 0) {
-            jdbc.update("INSERT INTO users (full_name, email, password, role, faculty_id) VALUES (?, ?, ?, ?, ?)",
+            jdbc.update("INSERT INTO users (full_name, email, password, role, faculty_id) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                     name, email, passwordEncoder.encode(rawPassword), role, facultyId);
         }
     }
@@ -117,7 +117,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     }
 
     private void addTutorProfile(long userId, String bio, String rate) {
-        jdbc.update("INSERT IGNORE INTO tutor_profile (user_id, bio, hourly_rate) VALUES (?, ?, ?)",
+        jdbc.update("INSERT INTO tutor_profile (user_id, bio, hourly_rate) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
                 userId, bio, new BigDecimal(rate));
     }
 
@@ -126,7 +126,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     }
 
     private void addTutorSubject(long profileId, long subjectId) {
-        jdbc.update("INSERT IGNORE INTO tutor_subject (tutor_profile_id, subject_id) VALUES (?, ?)",
+        jdbc.update("INSERT INTO tutor_subject (tutor_profile_id, subject_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
                 profileId, subjectId);
     }
 
@@ -139,7 +139,7 @@ public class DemoDataSeeder implements CommandLineRunner {
                 "SELECT COUNT(*) FROM availability WHERE tutor_profile_id = ? AND day_of_week = ? AND start_time = ? AND end_time = ?",
                 Integer.class, profileId, day, start, end);
         if (count == null || count == 0) {
-            jdbc.update("INSERT INTO availability (tutor_profile_id, day_of_week, start_time, end_time) VALUES (?, ?, ?, ?)",
+            jdbc.update("INSERT INTO availability (tutor_profile_id, day_of_week, start_time, end_time) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
                     profileId, day, start, end);
         }
         return jdbc.queryForObject(
@@ -152,7 +152,7 @@ public class DemoDataSeeder implements CommandLineRunner {
                 "SELECT COUNT(*) FROM booking WHERE student_id = ? AND availability_id = ? AND session_date = ?",
                 Integer.class, studentId, availabilityId, date);
         if (count == null || count == 0) {
-            jdbc.update("INSERT INTO booking (student_id, tutor_profile_id, availability_id, session_date, status) VALUES (?, ?, ?, ?, ?)",
+            jdbc.update("INSERT INTO booking (student_id, tutor_profile_id, availability_id, session_date, status) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                     studentId, profileId, availabilityId, date, status);
         }
         return jdbc.queryForObject(

@@ -2,7 +2,7 @@
 
 **Project:** Tutor-Match: Academic Peer Mentoring  
 **Developer:** DahnialTahir97  
-**Stack:** Java 21, Spring Boot 3.5.x, Maven, Thymeleaf, MySQL, Docker  
+**Stack:** Java 21, Spring Boot 3.5.x, Maven, Thymeleaf, Supabase PostgreSQL, Docker  
 **Source of truth:** Lecturer-approved MentorMe ERD.
 
 ## Repository separation
@@ -20,14 +20,14 @@ This is the individual implementation workspace. The group repository is referen
 7. `booking`
 8. `review`
 
-See `database/schema.sql` for the current MySQL DDL and `database/seed-development.sql` for non-production sample faculty. The schema was initially transcribed from the ERD notes available during development. Before production, compare every column, datatype, key and relationship with the lecturer-approved ERD; do not treat inferred details as confirmed.
+The Spring Boot application uses a dedicated, non-exposed PostgreSQL schema named `mentorme` in Supabase. The versioned database definition is `database/postgresql/001_create_private_spring_boot_schema.sql`. It maps the eight ERD entities used by the current Java models. Existing tables in Supabase `public` (including the separate 13-table platform schema) are intentionally preserved and are not silently renamed, dropped or reused.
 
 ## Technology and deployment architecture
 
 - **GitHub:** source code, version history and automated build/test workflow.
 - **Java 21 + Spring Boot:** application and server-side business logic.
 - **Thymeleaf:** server-rendered web interface.
-- **MySQL:** relational persistence.
+- **Supabase PostgreSQL:** persistent relational database, connected from the Spring Boot service through the Session Pooler (port 5432) with SSL.
 - **Docker:** reproducible Java runtime image.
 - **Vercel:** target deployment platform. Vercel supports OCI container images via Vercel Functions. The Vercel-specific image is `Dockerfile.vercel`. When creating the Vercel project, set the project Root Directory to `MentorMe` so Vercel can detect that file. Confirm current account/plan limits and container availability before production deployment.
 
@@ -59,7 +59,7 @@ Container checks: `docker build -t mentorme:local .` and `docker build -f Docker
 - Public registration must never allow users to select the Admin role.
 - Authorization must be enforced on the server.
 - Booking creation must validate the tutor, selected availability, date and slot conflict inside a database transaction.
-- Cloud MySQL TLS/network settings must be confirmed with the selected provider before deployment.
+- Use the Supabase Session Pooler for JDBC/Hibernate connections; the Transaction Pooler is not suitable for Hibernate server-side prepared statements. Require SSL with `sslmode=require`.
 
 ## Current progress
 

@@ -109,7 +109,7 @@ public class TutorManagementController {
             redirect.addFlashAttribute("error", "Choose a subject from your registered faculty.");
             return "redirect:/tutor";
         }
-        jdbc.update("INSERT IGNORE INTO tutor_subject (tutor_profile_id, subject_id) VALUES (?, ?)",
+        jdbc.update("INSERT INTO tutor_subject (tutor_profile_id, subject_id) VALUES (?, ?) ON CONFLICT (tutor_profile_id, subject_id) DO NOTHING",
                 profileId, subjectId);
         redirect.addFlashAttribute("success", "Teaching subject saved.");
         return "redirect:/tutor";
